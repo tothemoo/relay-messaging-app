@@ -5,7 +5,7 @@ import api from '../services/api'
 
 export const AuthContext = createContext(null)
 
-const AuthContext = ({children}) => {
+const AuthProvider = ({children}) => {
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")) || null);
 
   const [token, setToken]=useState(localStorage.getItem("token")||null)
@@ -64,4 +64,5 @@ const AuthContext = ({children}) => {
   )
 }
 
-export default AuthContext
+export default AuthProvider 
+

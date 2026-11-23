@@ -7,6 +7,7 @@ const sequelize = require('./config/database.js')
 //routes
 const userRoutes = require('./routes/userRoutes.js');
 const authRoutes = require('./routes/authRoutes.js');
+const chatRoomRoutes = require('./routes/chatRoomRoutes.js')
 
 
 //models & associations
@@ -24,7 +25,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/api/users',userRoutes)
 app.use('/api/auth',authRoutes)
-
+app.use("/api/rooms",chatRoomRoutes)
 
 
 app.get('/',(req,res)=>{
