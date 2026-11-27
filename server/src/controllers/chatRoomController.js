@@ -183,5 +183,43 @@ const getRoomMembers = async(req,res)=>{
 
 }
 
+const getAvailableRooms = async(req,res)=>{
+  try{
+    const userId = req.user.id;
+    const rooms = await ChatRoom.findAll();
 
-module.exports = {createChatRoom, getMyChatRooms, joinChatRooms, getRoomMembers}
+    const memberships = await RoomMember.findAll({
+      where:{
+        userId:userId
+      },
+      attributes:['chatRoomId']
+    })
+
+    const joinedRoomIds = memberships.map(
+      (membership)=> membership.chatRoomId
+    );
+
+     const availableRooms = rooms.map((room) => ({
+            ...room.toJSON(),
+            isJoined: joinedRoomIds.includes(room.id)
+        }));
+
+    return res.status(200).json({
+      success:true,
+      count:availableRooms.length,
+      rooms:availableRooms
+    })
+  }
+
+  catch(error){
+    console.error("Get available rooms error:", error);
+
+    return res.status(500).json({
+      success:false,
+      message:"Unable to fetch available rooms"
+    })
+  }
+}
+
+
+module.exports = {createChatRoom, getMyChatRooms, joinChatRooms, getRoomMembers, getAvailableRooms}
