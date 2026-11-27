@@ -3,12 +3,16 @@ import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import Sidebar from "../components/chat/Sidebar";
+import CreateRoom from "../components/chat/CreateRoom";
+import DiscoverRooms from "../components/chat/DiscoverRooms";
+import ChatWindow from "../components/chat/ChatWindow";
+
 
 const Dashboard = () => {
 
     const { user, logout } = useContext(AuthContext);
     const navigate = useNavigate();
-
+    const [activeRoom, setActiveRoom]=useState(null);
     const [rooms, setRooms] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -63,17 +67,27 @@ const Dashboard = () => {
             <div className="row">
 
                 <div className="col-md-3 border-end min-vh-100 p-3">
+                  <CreateRoom onRoomCreated={fetchRooms}/>
+
+                  <hr/>
                     <Sidebar
                         rooms={rooms}
                         loading={loading}
                         error={error}
+                        activeRoom={activeRoom}
+                        onRoomSelect={setActiveRoom}
+                    />
+
+                    <hr/>
+                    <DiscoverRooms
+                        onRoomJoined={fetchRooms}
+                        rooms={rooms}
                     />
                 </div>
 
-                <div className="col-md-9 p-4">
-                    <h4>Welcome to Relay</h4>
-                    <p>Select a chat room to start chatting.</p>
-                </div>
+              <div className="col-md-9 p-4">
+                <ChatWindow activeRoom={activeRoom} />
+            </div>
 
             </div>
 

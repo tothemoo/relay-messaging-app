@@ -1,13 +1,16 @@
-const Sidebar = ({ rooms, loading, error }) => {
+const Sidebar = ({
+    rooms,
+    loading,
+    error,
+    activeRoom,
+    onRoomSelect
+}) => {
 
     return (
         <div>
-
             <h5 className="mb-3">My Rooms</h5>
 
-            {loading && (
-                <p>Loading rooms...</p>
-            )}
+            {loading && <p>Loading rooms...</p>}
 
             {error && (
                 <div className="alert alert-danger">
@@ -24,14 +27,16 @@ const Sidebar = ({ rooms, loading, error }) => {
                 {rooms.map((room) => (
                     <button
                         key={room.id}
-                        className="list-group-item list-group-item-action"
+                        className={`list-group-item list-group-item-action ${
+                            activeRoom?.id === room.id ? "active" : ""
+                        }`}
+                        onClick={() => onRoomSelect(room)}
                     >
                         # {room.name}
                     </button>
                 ))}
 
             </div>
-
         </div>
     );
 };
