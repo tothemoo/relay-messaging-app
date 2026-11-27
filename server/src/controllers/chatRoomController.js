@@ -1,4 +1,6 @@
-const {ChatRoom, RoomMember} = require("../models/associations")
+const {User, ChatRoom, RoomMember} = require("../models/associations");
+const chatRoom = require("../models/ChatRoom");
+const message = require("../models/Message");
 
 const createChatRoom = async(req,res)=>{
     try{
@@ -38,38 +40,148 @@ const createChatRoom = async(req,res)=>{
 }
 
 
-const getMyChatRooms = async (req, res) => {
-  try {
+const getMyChatRooms = async(req,res)=>{
+  try{
     const rooms = await ChatRoom.findAll({
-      include: [
+      include:[
         {
-          model: RoomMember,
-          where: {
-            userId: req.user.id
+          model:User,
+          as:"members",
+          where:{
+            id:req.user.id
           },
-          attributes: ["role"],
-          through: {
-            attributes: []
+          attributes:["id"],
+          through:{
+            attributes:["role"]
           }
         }
       ]
-    });
-
+    })
     return res.status(200).json({
-      success: true,
-      count: rooms.length,
+      success:true,
+      count:rooms.length,
       rooms
-    });
+    })
+  }
 
-  } catch (error) {
-    console.error("Get rooms error:", error);
+  catch(error){
+    console.error("Get rooms error",error);
 
     return res.status(500).json({
-      success: false,
-      message: "Unable to fetch chat rooms"
-    });
+      success:false,
+      message:"Unable to fetch chat rooms"
+    })
   }
-};
+}
+
+const joinChatRooms = async(req,res)=>{
+  try{
+    const {roomId} = req.params;
+    const userId = req.user.id;
+
+    const room = await ChatRoom.findByPk(roomId)
+
+    if(!room){
+      return res.status(404).json({
+        success:false,
+        message:"Chat room not found"
+      })
+    }
+
+    const existingMember = await RoomMember.findOne({
+      where:{
+        userId: userId,
+        chatRoomId: roomId
+      }
+    })
+
+    if(existingMember){
+      return res.status(409).json({
+        success:false,
+        message:"You are already a memeber of this room"
+      })
+    }
+
+    const membership = await RoomMember.create({
+      userId:userId,
+      chatRoomId: roomId,
+      role:"member"
+    })
+
+    return res.status(201).json({
+      success:true,
+      message:"Chat room joined successfully",
+      membership
+    })
+  }
+
+  catch(error){
+    if(error.name === "SequelizeUniqueConstraintError"){
+      console.log("Get err", error)
+
+      return res.status(409).json({
+        success:false,
+        message:"youre already a memeber of this room"
+      })
+    }
+    console.error("Join room error", error)
+
+    return res.status(500).json({
+      success:false,
+      message:"Unable to join chat room"
+    })
+  }
+}
+
+const getRoomMembers = async(req,res)=>{
+  try{
+    const {roomId} = req.params;
+    const userId=req.user.id
+
+    const room = await ChatRoom.findByPk(roomId)
+
+    if(!room){
+      return res.status(404).json({
+        success:false,
+        message:"Chat room not found"
+      })
+    }
+    const membership = await RoomMember.findOne({
+      where:{
+        userId:userId,
+        chatRoomId:roomId
+      }
+    })
+
+    if(!membership){
+      return res.status(403).json({
+        success:false,
+        message:"You are not a member of this room"
+      })
+    }
+
+    const members = await room.getMembers({
+      attributes:["id","username"],
+      joinTableAttributes:["role"]
+    })
+
+    return res.status(200).json({
+      success:true,
+      count:members.length,
+      members
+    })
+  }
+
+  catch(error){
+    console.error("Get room members error:",error)
+
+    return res.status(500).json({
+      success:false,
+      message:"Unable to fetch room members"
+    })
+  }
+
+}
 
 
-module.exports = {createChatRoom, getMyChatRooms}
+module.exports = {createChatRoom, getMyChatRooms, joinChatRooms, getRoomMembers}

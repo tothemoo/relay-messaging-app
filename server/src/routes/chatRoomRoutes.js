@@ -5,10 +5,14 @@ const { protect } = require("../middleware/authMiddleware");
 
 const {
   createChatRoom,
-  getMyChatRooms
+  getMyChatRooms,
+  joinChatRooms,
+  getRoomMembers
 } = require("../controllers/chatRoomController");
 
 router.post("/", protect, createChatRoom);
 router.get("/", protect, getMyChatRooms);
+router.post("/:roomId/join", protect, joinChatRooms)
+router.get("/:roomId/members", protect, getRoomMembers)
 
 module.exports = router;
